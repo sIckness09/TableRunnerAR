@@ -1,0 +1,50 @@
+name: iOS device test build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/android-arcore
+    paths:
+      - '.github/workflows/ios-test-build.yml'
+      - 'TableRunnerAR_iOS_project.zip'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Unpack Xcode project
+        run: unzip -q TableRunnerAR_iOS_project.zip -d ios-source
+
+      - name: Build unsigned iPhone app
+        run: |
+          xcodebuild \
+            -project ios-source/TableRunnerAR/TableRunnerAR.xcodeproj \
+            -scheme TableRunnerAR \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p build/ipa/Payload
+          ditto build/DerivedData/Build/Products/Release-iphoneos/TableRunnerAR.app build/ipa/Payload/TableRunnerAR.app
+          /usr/bin/zip -qry build/TableRunnerAR-unsigned.ipa Payload
+        working-directory: build/ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TableRunnerAR-unsigned-ipa
+          path: build/TableRunnerAR-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7
