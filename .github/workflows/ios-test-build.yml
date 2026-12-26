@@ -38,8 +38,7 @@ jobs:
         run: |
           mkdir -p build/ipa/Payload
           ditto build/DerivedData/Build/Products/Release-iphoneos/TableRunnerAR.app build/ipa/Payload/TableRunnerAR.app
-          /usr/bin/zip -qry build/TableRunnerAR-unsigned.ipa Payload
-        working-directory: build/ipa
+          (cd build/ipa && /usr/bin/zip -qry ../TableRunnerAR-unsigned.ipa Payload)
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
