@@ -13,6 +13,7 @@ import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import com.google.ar.core.HitResult
 import com.google.ar.sceneform.AnchorNode
 import com.google.ar.sceneform.Node
 import com.google.ar.sceneform.math.Quaternion
@@ -22,7 +23,6 @@ import com.google.ar.sceneform.rendering.Material
 import com.google.ar.sceneform.rendering.MaterialFactory
 import com.google.ar.sceneform.rendering.ShapeFactory
 import com.google.ar.sceneform.ux.ArFragment
-import com.google.ar.core.HitResult
 import java.util.concurrent.CompletableFuture
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -55,9 +55,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(root)
 
         arFragment = ArFragment()
-        supportFragmentManager.beginTransaction()
-            .add(root.id, arFragment)
-            .commit()
+        supportFragmentManager.beginTransaction().add(root.id, arFragment).commit()
         supportFragmentManager.executePendingTransactions()
 
         addControls(root)
@@ -75,7 +73,7 @@ class MainActivity : AppCompatActivity() {
             setTextColor(Color.WHITE)
             textSize = 15f
             gravity = Gravity.CENTER
-            setPadding(18, 12, 18, 12)
+            setPadding(dp(18), dp(12), dp(18), dp(12))
             background = roundedBackground(0x99000000.toInt(), 14f)
         }
         root.addView(hint, FrameLayout.LayoutParams(
@@ -133,8 +131,17 @@ class MainActivity : AppCompatActivity() {
         CompletableFuture.allOf(*materials.toTypedArray()).thenRun {
             runOnUiThread {
                 if (isFinishing || anchorNode !== placement) return@runOnUiThread
-                val (skin, orange, hair, blue, white, shadowMaterial) = materials.map { it.getNow(null) }
-                buildModel(placement, skin, orange, hair, blue, white, shadowMaterial)
+                val resolved = materials.map { it.getNow(null) }
+                if (resolved.any { it == null }) return@runOnUiThread
+                buildModel(
+                    placement,
+                    resolved[0]!!,
+                    resolved[1]!!,
+                    resolved[2]!!,
+                    resolved[3]!!,
+                    resolved[4]!!,
+                    resolved[5]!!
+                )
             }
         }
     }
