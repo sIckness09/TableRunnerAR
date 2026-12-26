@@ -84,7 +84,7 @@ class MainActivity : AppCompatActivity() {
             Gravity.TOP or Gravity.CENTER_HORIZONTAL
         ).apply { topMargin = dp(18) })
 
-        joystick = JoystickView().apply {
+        joystick = JoystickView(this).apply {
             visibility = View.GONE
             onValueChanged = { x, y ->
                 inputX = x
@@ -108,8 +108,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun placeRunner(hit: HitResult) {
-        val anchor = hit.createAnchor()
-        val placement = AnchorNode(anchor).also {
+        val placement = AnchorNode(hit.createAnchor()).also {
             it.setParent(arFragment.arSceneView.scene)
         }
         anchorNode = placement
@@ -121,10 +120,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun createRunner(placement: AnchorNode) {
         val colors = listOf(
-            Color.rgb(1f, 0.78f, 0.53f),
-            Color.rgb(1f, 0.48f, 0.12f),
-            Color.rgb(0.22f, 0.12f, 0.08f),
-            Color.rgb(0.12f, 0.28f, 0.72f),
+            Color.rgb(255, 199, 135),
+            Color.rgb(255, 122, 31),
+            Color.rgb(56, 31, 20),
+            Color.rgb(31, 71, 184),
             Color.WHITE,
             Color.rgb(48, 38, 35)
         )
@@ -168,20 +167,19 @@ class MainActivity : AppCompatActivity() {
 
         val actorNode = Node().apply { setParent(placement) }
         actor = actorNode
-
         sphere(placement, 0.11f, shadowMaterial, Vector3(0f, 0.004f, 0f), Vector3(1f, 0.025f, 0.58f)).also {
             shadow = it
         }
 
-        val body = sphere(actorNode, 0.055f, orange, Vector3(0f, 0.145f, 0f), Vector3(0.82f, 1.15f, 0.65f))
-        sphere(body, 0.075f, skin, Vector3(0f, 2.3f, 0f))
-        sphere(body, 0.071f, hair, Vector3(0f, 3.0f, -0.08f), Vector3(1f, 0.42f, 0.95f))
+        sphere(actorNode, 0.055f, orange, Vector3(0f, 0.145f, 0f), Vector3(0.82f, 1.15f, 0.65f))
+        sphere(actorNode, 0.075f, skin, Vector3(0f, 0.27f, 0f))
+        sphere(actorNode, 0.071f, hair, Vector3(0f, 0.315f, -0.006f), Vector3(1f, 0.42f, 0.95f))
         for (x in listOf(-0.027f, 0.027f)) {
-            sphere(body, 0.009f, Color.WHITE.let { white }, Vector3(x, 2.5f, 0.85f))
+            sphere(actorNode, 0.009f, white, Vector3(x, 0.28f, 0.064f))
         }
 
-        leftArm = limb(body, 0.014f, 0.085f, skin, Vector3(-1.1f, 0.3f, 0f))
-        rightArm = limb(body, 0.014f, 0.085f, skin, Vector3(1.1f, 0.3f, 0f))
+        leftArm = limb(actorNode, 0.014f, 0.085f, skin, Vector3(-0.06f, 0.16f, 0f))
+        rightArm = limb(actorNode, 0.014f, 0.085f, skin, Vector3(0.06f, 0.16f, 0f))
         leftLeg = limb(actorNode, 0.018f, 0.095f, blue, Vector3(-0.025f, 0.075f, 0f))
         rightLeg = limb(actorNode, 0.018f, 0.095f, blue, Vector3(0.025f, 0.075f, 0f))
         sphere(actorNode, 0.023f, white, Vector3(-0.026f, 0.025f, 0.015f), Vector3(1.4f, 0.55f, 1.8f))
